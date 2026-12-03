@@ -1,0 +1,523 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setmainlanguage{russian}
+  \setotherlanguage{english}
+  \setmainfont{DejaVu Serif}
+  \setmonofont{DejaVu Sans Mono}
+\else
+  \usepackage[T2A]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[russian]{babel}
+\fi
+\usepackage[left=3cm,right=1.5cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\onehalfspacing
+
+% ========= ДАННЫЕ ДЛЯ ТИТУЛЬНОГО ЛИСТА: ЗАПОЛНИТЕ =========
+\newcommand{\University}{Университет ИТМО}
+\newcommand{\Faculty}{Факультет \ldots}
+\newcommand{\StudentName}{ФИО студента}
+\newcommand{\StudentGroup}{Группа \ldots}
+\newcommand{\TeacherName}{ФИО преподавателя}
+\newcommand{\City}{Санкт-Петербург}
+\newcommand{\Year}{2026}
+% ===========================================================
+
+% Красная пометка там, где нужно вставить результат из нового запуска ноутбука
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% Рисунок из папки figures/. Если файла нет, выводится красная пометка.
+\newcommand{\figslot}[3]{%
+  \IfFileExists{figures/#1}{%
+    \begin{figure}[H]\centering
+      \includegraphics[width=#2\textwidth]{figures/#1}
+      \caption{#3}
+    \end{figure}}{%
+    \par\TODO{Вставьте рисунок \detokenize{figures/#1}}\par}}
+
+\renewcommand{\lstlistingname}{Листинг}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  showstringspaces=false,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.8em,
+  framexleftmargin=1.5em,
+  captionpos=b,
+  aboveskip=1em, belowskip=1em
+}
+
+\begin{document}
+
+% ------------------------- ТИТУЛЬНЫЙ ЛИСТ -------------------------
+\begin{titlepage}
+\centering
+{\large Министерство науки и высшего образования Российской Федерации\par}
+\vspace{0.5cm}
+{\large \University\par}
+{\large \Faculty\par}
+\vspace{4cm}
+{\Large\bfseries ОТЧЁТ\par}
+\vspace{0.3cm}
+{\large по лабораторной работе №1\par}
+{\large «Основы анализа данных»\par}
+\vspace{0.5cm}
+{\large Дисциплина: «Машинное обучение»\par}
+{\large Вариант 6: Melbourne Housing Market\par}
+\vfill
+\begin{flushright}
+Выполнил:\\
+\StudentName,\\
+\StudentGroup\\[0.5cm]
+Проверил:\\
+\TeacherName
+\end{flushright}
+\vfill
+{\large \City, \Year\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ------------------------- 2. ЦЕЛЬ РАБОТЫ -------------------------
+\section{Цель работы}
+\begin{enumerate}
+  \item Освоить работу с библиотекой \texttt{pandas} для загрузки и обработки данных.
+  \item Освоить работу с библиотеками визуализации данных (\texttt{matplotlib}, \texttt{seaborn}).
+  \item Освоить базовые навыки работы с данными для машинного обучения.
+\end{enumerate}
+
+% ------------------------- 3. ЗАДАНИЕ -------------------------
+\section{Задание}
+Работа выполняется в Jupyter-ноутбуке \texttt{exercises.ipynb} на датасете своего варианта. Номер варианта вычисляется по номеру студента в списке: $(\texttt{Student\_ID} - 1) \bmod 8 + 1$.
+
+\begin{enumerate}
+  \item \textbf{Загрузка и осмотр данных.} Определить номер варианта, скачать и загрузить датасет, привести названия столбцов к нижнему регистру, изучить структуру данных (\texttt{info}, \texttt{describe}), найти и удалить строки с пропущенными значениями, ответить на вопросы по результатам.
+  \item \textbf{Числовые признаки.} Отобрать числовые признаки, построить гистограммы, вычислить корреляции Пирсона и Спирмена и построить тепловые карты, вычислить среднее, медиану и стандартное отклонение, выполнить стандартизацию и повторно построить гистограммы.
+  \item \textbf{Категориальные признаки.} Отобрать категориальные признаки, построить столбчатые диаграммы частот (не более 20 категорий на признак), применить one-hot кодирование.
+  \item \textbf{Выбросы.} Удалить выбросы методом $3\sigma$ на стандартизованных числовых признаках, согласованно отфильтровать категориальные признаки и объединить результаты.
+\end{enumerate}
+Дополнительные задания: (*) заполнить пропуски модой и медианой; (**) найти выбросы по расстояниям до центроидов кластеров K-Means.
+
+% ------------------------- 4. РЕЗУЛЬТАТЫ -------------------------
+\section{Результаты выполнения работы и исходный код}
+
+\subsection{Задание 1. Загрузка и осмотр данных}
+
+\paragraph{Выбор варианта.} Номер студента в списке: 412894. Вариант: $(412894 - 1) \bmod 8 + 1 = 6$, датасет \textit{Melbourne Housing Market} (Kaggle, \texttt{anthonypino/melbourne-housing-market}). Архив содержит два файла; в работе использован файл \texttt{Melbourne\_housing\_FULL.csv}.
+
+\begin{lstlisting}[caption={Импорт библиотек и номер студента (ячейки 3 и 5)}]
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+Student_ID = 412894
+\end{lstlisting}
+
+\paragraph{Загрузка данных.} Архив скачивается командой \texttt{curl} и распаковывается; затем CSV-файл читается в \texttt{DataFrame} \texttt{df}. В таблице датасета 34\,857 строк и 21 столбец.
+
+\begin{lstlisting}[caption={Скачивание и распаковка датасета (ячейка 9)}]
+!curl -L -o melbourne-housing-market.zip  https://www.kaggle.com/api/v1/datasets/download/anthonypino/melbourne-housing-market
+
+!unzip melbourne-housing-market.zip
+\end{lstlisting}
+\begin{lstlisting}[caption={Загрузка данных (ячейка 12)}]
+df = pd.read_csv('Melbourne_housing_FULL.csv')
+df.head()
+\end{lstlisting}
+
+\paragraph{Названия столбцов и структура.} Названия столбцов приведены к нижнему регистру и сохранены в списке \texttt{columns}. Результат \texttt{df.info()} сведён в таблицу: тип столбца, число непустых значений и доля пропусков.
+
+\begin{lstlisting}[caption={Нижний регистр названий столбцов (ячейка 14)}]
+df.columns = df.columns.str.lower()
+columns = list(df.columns)
+
+print(columns)
+\end{lstlisting}
+\begin{lstlisting}[caption={Информация о датафрейме (ячейка 16)}]
+df.info()
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\caption{Столбцы датасета и доля пропусков (всего 34\,857 строк)}
+\begin{tabular}{rllrr}
+\toprule
+№ & Столбец & Тип & Непустых & Пропусков, \% \\
+\midrule
+0 & \texttt{suburb} & object & 34857 & 0,0 \\
+1 & \texttt{address} & object & 34857 & 0,0 \\
+2 & \texttt{rooms} & int64 & 34857 & 0,0 \\
+3 & \texttt{type} & object & 34857 & 0,0 \\
+4 & \texttt{price} & float64 & 27247 & 21,8 \\
+5 & \texttt{method} & object & 34857 & 0,0 \\
+6 & \texttt{sellerg} & object & 34857 & 0,0 \\
+7 & \texttt{date} & object & 34857 & 0,0 \\
+8 & \texttt{distance} & float64 & 34856 & 0,0 \\
+9 & \texttt{postcode} & float64 & 34856 & 0,0 \\
+10 & \texttt{bedroom2} & float64 & 26640 & 23,6 \\
+11 & \texttt{bathroom} & float64 & 26631 & 23,6 \\
+12 & \texttt{car} & float64 & 26129 & 25,0 \\
+13 & \texttt{landsize} & float64 & 23047 & 33,9 \\
+14 & \texttt{buildingarea} & float64 & 13742 & 60,6 \\
+15 & \texttt{yearbuilt} & float64 & 15551 & 55,4 \\
+16 & \texttt{councilarea} & object & 34854 & 0,0 \\
+17 & \texttt{lattitude} & float64 & 26881 & 22,9 \\
+18 & \texttt{longtitude} & float64 & 26881 & 22,9 \\
+19 & \texttt{regionname} & object & 34854 & 0,0 \\
+20 & \texttt{propertycount} & float64 & 34854 & 0,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Пропущенные значения.} Всего пропущено 100\,975 ячеек из $34\,857 \times 21 = 731\,997$, то есть 13,79\,\%. Пропуски разбросаны по многим строкам: удаление всех строк с пропусками (\texttt{df.dropna()}) оставляет только 8\,887 строк (25,5\,\%). Поэтому в итоговом решении сначала исключены столбцы, у которых доля пропусков превышает 40\,\% (\texttt{buildingarea} --- 60,6\,\%, \texttt{yearbuilt} --- 55,4\,\%), и только затем удалены неполные строки. Исходный датафрейм \texttt{df} не изменялся. Результат хранится в \texttt{df\_dropna}; число строк после очистки: \TODO{число строк df\_dropna из нового запуска}.
+
+\begin{lstlisting}[caption={Удаление строк с пропусками (ячейка 19)}]
+# full version (all columns), used by the later tasks
+df_dropna_full = df.dropna()
+
+# version for the test: drop mostly-empty columns first, then incomplete rows
+cols_to_keep = df.columns[df.isnull().mean() <= 0.4]
+df_dropna = df[cols_to_keep].dropna()
+
+print(len(df_dropna), len(df_dropna_full), len(df))
+\end{lstlisting}
+\begin{lstlisting}[caption={Расчёт доли пропусков (ячейка 23)}]
+print(df.shape)                       # (rows, columns)
+print(df.isna().sum().sum())          # missing cells
+print(df.isna().sum().sum() / df.size * 100)   # % of all cells
+print(len(df_dropna))                 # rows left after dropna
+\end{lstlisting}
+\begin{lstlisting}[caption={Сводная статистика (ячейка 21)}]
+df_dropna.describe()
+\end{lstlisting}
+
+\TODO{Вставьте результат describe() из нового запуска (таблица)}
+
+\paragraph{Ответ на вопрос о пропусках.} \TODO{текст reflection\_1\_missing после обновления}
+
+\paragraph{Ответ на вопрос о среднем и медиане.} \TODO{текст reflection\_1\_mean\_median после обновления}
+
+\paragraph{Дополнительное задание (*).} Пропуски заполнены медианой для числовых и модой для категориальных признаков в копии \texttt{df\_fillna}. После заполнения пропусков не осталось (0), размер таблицы сохранён: $34\,857 \times 21$.
+
+\begin{lstlisting}[caption={Заполнение пропусков (ячейка 26)}]
+# Work on a copy so the original df stays unchanged
+df_fillna = df.copy()
+
+# Numeric columns -> fill gaps with the median
+num_cols = df_fillna.select_dtypes(include="number").columns
+for col in num_cols:
+    df_fillna[col] = df_fillna[col].fillna(df_fillna[col].median())
+
+# Categorical (text) columns -> fill gaps with the mode
+cat_cols = df_fillna.select_dtypes(exclude="number").columns
+for col in cat_cols:
+    df_fillna[col] = df_fillna[col].fillna(df_fillna[col].mode()[0])
+
+# Check: no gaps should remain
+print(df_fillna.isna().sum().sum())
+print(df_fillna.shape)
+\end{lstlisting}
+
+\subsection{Задание 2. Числовые признаки}
+
+\paragraph{Отбор признаков.} Числовыми выбраны признаки \texttt{rooms}, \texttt{price}, \texttt{distance}, \texttt{bedroom2}, \texttt{bathroom}, \texttt{car}, \texttt{lattitude}, \texttt{longtitude}, \texttt{propertycount}. Столбец \texttt{postcode} хранится как число, но по смыслу является кодом района, а не величиной, поэтому отнесён к категориальным. Столбцы \texttt{buildingarea} и \texttt{yearbuilt} исключены из-за большой доли пропусков. \TODO{одной фразой объясните, почему landsize не вошёл ни в числовые, ни в категориальные признаки}
+
+\begin{lstlisting}[caption={Отбор числовых признаков (ячейка 30)}]
+numeric_features = [
+    'rooms', 'price', 'distance', 'bedroom2', 'bathroom', 'car',
+    'lattitude', 'longtitude', 'propertycount'
+]
+
+df_numeric = df_dropna[numeric_features].copy()
+
+print(df_numeric.shape)
+\end{lstlisting}
+
+\paragraph{Распределения.} Для каждого числового признака построена гистограмма.
+
+\begin{lstlisting}[caption={Гистограммы числовых признаков (ячейка 33)}]
+n_cols = 3
+n_rows = int(np.ceil(len(numeric_features) / n_cols))   # = 4
+
+fig_numeric_distributions, axes = plt.subplots(n_rows, n_cols, figsize=(15, 4 * n_rows))
+axes = axes.flatten()    # turn the 4x3 grid into a simple list of 12 plots
+
+for ax, col in zip(axes, numeric_features):
+    ax.hist(df_numeric[col], bins=30, color="steelblue", edgecolor="black")
+    ax.set_title(col)
+    ax.set_xlabel(col)
+    ax.set_ylabel("Count")
+
+# hide empty plots if there are any
+for ax in axes[len(numeric_features):]:
+    ax.set_visible(False)
+
+fig_numeric_distributions.tight_layout()
+plt.show()
+\end{lstlisting}
+\figslot{fig_numeric_distributions.png}{0.95}{Гистограммы числовых признаков}
+
+\paragraph{Описание распределений.} \TODO{текст reflection\_2\_distributions после обновления}
+
+\paragraph{Корреляции.} Вычислены коэффициенты Пирсона (линейная связь) и Спирмена (монотонная связь по рангам), построены тепловые карты от $-1$ до $1$ с центром в нуле.
+
+\begin{lstlisting}[caption={Матрицы корреляций (ячейка 38)}]
+corr_pearson = df_numeric.corr(method="pearson")
+corr_spearman = df_numeric.corr(method="spearman")
+
+print(corr_pearson.round(2))
+\end{lstlisting}
+\begin{lstlisting}[caption={Тепловая карта Пирсона (ячейка 40)}]
+fig_heatmap_pearson, ax = plt.subplots(figsize=(10, 8))
+
+sns.heatmap(
+    corr_pearson,
+    vmin=-1, vmax=1, center=0,
+    cmap="coolwarm",
+    annot=True, fmt=".2f",
+    xticklabels=corr_pearson.columns,
+    yticklabels=corr_pearson.columns,
+    ax=ax
+)
+
+ax.set_title("Pearson correlation")
+fig_heatmap_pearson.tight_layout()
+plt.show()
+\end{lstlisting}
+\figslot{fig_heatmap_pearson.png}{0.8}{Корреляции Пирсона}
+\begin{lstlisting}[caption={Тепловая карта Спирмена (ячейка 42)}]
+fig_heatmap_spearman, ax = plt.subplots(figsize=(10, 8))
+
+sns.heatmap(
+    corr_spearman,
+    vmin=-1, vmax=1, center=0,
+    cmap="coolwarm",
+    annot=True, fmt=".2f",
+    xticklabels=corr_spearman.columns,
+    yticklabels=corr_spearman.columns,
+    ax=ax
+)
+
+ax.set_title("Spearman correlation")
+fig_heatmap_spearman.tight_layout()
+plt.show()
+\end{lstlisting}
+\figslot{fig_heatmap_spearman.png}{0.8}{Корреляции Спирмена}
+
+\paragraph{Анализ корреляций.} \TODO{тексты reflection\_3\_pearson и reflection\_3\_difference после обновления}
+
+\paragraph{Статистики.} Для каждого признака вычислены среднее, медиана и стандартное отклонение.
+
+\begin{lstlisting}[caption={Среднее, медиана и стандартное отклонение (ячейка 47)}]
+means = df_numeric.mean().to_dict()
+medians = df_numeric.median().to_dict()
+stds = df_numeric.std().to_dict()
+
+print(means)
+print(stds)
+\end{lstlisting}
+
+\TODO{Вставьте таблицу means / medians / stds из нового запуска}
+
+\paragraph{Стандартизация.} Выполнено преобразование $z = \dfrac{x - \mu}{\sigma}$ для каждого числового признака, где $\mu$ и $\sigma$ взяты из предыдущего шага. После преобразования среднее каждого признака равно 0, а стандартное отклонение равно 1.
+
+\begin{lstlisting}[caption={Стандартизация (ячейка 50)}]
+df_standart = df_numeric.copy()
+
+for col in numeric_features:
+    df_standart[col] = (df_numeric[col] - means[col]) / stds[col]
+
+print(df_standart.mean().round(3))
+print(df_standart.std().round(3))
+\end{lstlisting}
+\begin{lstlisting}[caption={Гистограммы после стандартизации (ячейка 52)}]
+n_cols = 3
+n_rows = int(np.ceil(len(numeric_features) / n_cols))
+
+fig_standart_distributions, axes = plt.subplots(n_rows, n_cols, figsize=(15, 4 * n_rows))
+axes = axes.flatten()
+
+for ax, col in zip(axes, numeric_features):
+    ax.hist(df_standart[col], bins=30, color="steelblue", edgecolor="black")
+    ax.set_title(col)
+    ax.set_xlabel(col + " (standardized)")
+    ax.set_ylabel("Count")
+
+for ax in axes[len(numeric_features):]:
+    ax.set_visible(False)
+
+fig_standart_distributions.tight_layout()
+plt.show()
+\end{lstlisting}
+\figslot{fig_standart_distributions.png}{0.95}{Гистограммы стандартизованных признаков}
+
+\paragraph{Влияние стандартизации.} \TODO{текст reflection\_5\_standardization после обновления}
+
+\subsection{Задание 3. Категориальные признаки}
+
+\paragraph{Отбор признаков.} Категориальными выбраны признаки \texttt{suburb}, \texttt{type}, \texttt{method}, \texttt{sellerg}, \texttt{date}, \texttt{postcode}, \texttt{councilarea}, \texttt{regionname}. Столбец \texttt{address} не включён: адрес почти уникален для каждого объекта и является идентификатором, а не категорией.
+
+\begin{lstlisting}[caption={Отбор категориальных признаков (ячейка 58)}]
+cat_features = [
+    'suburb', 'type', 'method', 'sellerg',
+    'date', 'postcode', 'councilarea', 'regionname'
+]
+
+df_cat = df_dropna[cat_features].copy()
+
+print(df_cat.shape)
+\end{lstlisting}
+
+\paragraph{Распределения.} Для каждого признака построена столбчатая диаграмма частот; если категорий больше 20, показаны 20 самых частых.
+
+\begin{lstlisting}[caption={Столбчатые диаграммы (ячейка 61)}]
+n_cols = 2
+n_rows = int(np.ceil(len(cat_features) / n_cols))   # = 4
+
+fig_cat_distributions, axes = plt.subplots(n_rows, n_cols, figsize=(16, 5 * n_rows))
+axes = axes.flatten()
+
+for ax, col in zip(axes, cat_features):
+    counts = df_cat[col].value_counts().head(20)     # top 20 categories at most
+    ax.bar(counts.index.astype(str), counts.values, color="steelblue", edgecolor="black")
+    ax.set_title(col)
+    ax.set_xlabel(col)
+    ax.set_ylabel("Count")
+    ax.tick_params(axis="x", rotation=90)
+
+for ax in axes[len(cat_features):]:
+    ax.set_visible(False)
+
+fig_cat_distributions.tight_layout()
+plt.show()
+\end{lstlisting}
+\figslot{fig_cat_distributions.png}{0.95}{Частоты категорий (топ-20)}
+
+\paragraph{Дисбаланс категорий.} \TODO{текст reflection\_3\_cat\_imbalance после обновления}
+
+\paragraph{One-hot кодирование.} Применена функция \texttt{pandas.get\_dummies} с явным указанием всех категориальных столбцов, чтобы закодировать и \texttt{postcode}, хранящийся как число. Число столбцов после кодирования: \TODO{число столбцов df\_ohe из нового запуска}.
+
+\begin{lstlisting}[caption={One-hot кодирование (ячейка 66)}]
+df_ohe = pd.get_dummies(df_cat, columns=cat_features)
+
+print(df_cat.shape, df_ohe.shape)
+\end{lstlisting}
+
+\paragraph{Последствия кодирования.} \TODO{текст reflection\_3\_ohe после обновления}
+
+\subsection{Задание 4. Поиск и удаление выбросов}
+
+Выбросом считается объект, у которого хотя бы один стандартизованный числовой признак по модулю превышает 3. Маска строится по \texttt{df\_standart}; те же строки удаляются из \texttt{df\_ohe} (сопоставление по индексу), после чего таблицы объединяются по столбцам.
+
+\begin{lstlisting}[caption={Удаление выбросов методом 3 сигма (ячейка 72)}]
+# 1. Outlier mask: True for rows where at least one |z| > 3
+outlier_mask = (df_standart.abs() > 3).any(axis=1)
+
+# 2. Filter numeric features (keep rows that are NOT outliers)
+df_standart_f = df_standart[~outlier_mask]
+
+# 3. Filter categorical features with the same mask (matched by index)
+df_ohe_f = df_ohe[~outlier_mask]
+
+# 4. Join side by side
+df_filtered = pd.concat([df_standart_f, df_ohe_f], axis=1)
+
+print("Outliers removed:", outlier_mask.sum())
+print("Rows before:", len(df_standart), "| after:", len(df_standart_f))
+print(df_standart_f.shape, df_ohe_f.shape, df_filtered.shape)
+\end{lstlisting}
+
+Удалено объектов: \TODO{число из нового запуска}.
+
+\paragraph{Обсуждение.} \TODO{текст reflection\_4\_outliers после обновления}
+
+\subsection{Дополнительное задание (**). Выбросы через расстояния до центроидов K-Means}
+
+Данные \texttt{df\_standart} кластеризованы методом K-Means; число кластеров выбрано по методу локтя. Для каждого объекта вычислено евклидово расстояние до центроида своего кластера, внутри каждого кластера построено распределение расстояний, и отсечены объекты за 95-м перцентилем расстояний этого кластера. Порог вычисляется отдельно для каждого кластера, так как кластеры различаются по разбросу. Перцентильный порог всегда удаляет одну и ту же долю объектов (5\,\%), даже если выбросов нет, поэтому это договорённость, а не статистический критерий.
+
+\begin{lstlisting}[caption={Выбросы по расстоянию до центроидов (ячейка 76)}]
+from sklearn.cluster import KMeans
+
+X = df_standart.values
+
+# 1. Choose k with the elbow method (look at the plot, then set k below)
+inertias = []
+ks = range(2, 11)
+for k in ks:
+    inertias.append(KMeans(n_clusters=k, random_state=42, n_init=10).fit(X).inertia_)
+
+plt.figure(figsize=(6, 4))
+plt.plot(list(ks), inertias, marker="o")
+plt.xlabel("Number of clusters k")
+plt.ylabel("Inertia")
+plt.title("Elbow method")
+plt.show()
+
+k = 4    # change this after looking at the elbow plot
+km = KMeans(n_clusters=k, random_state=42, n_init=10)
+labels = km.fit_predict(X)
+
+# 2. Euclidean distance from each object to the centroid of its own cluster
+centers = km.cluster_centers_
+distances = np.linalg.norm(X - centers[labels], axis=1)
+
+# 3. Distribution of distances inside each cluster
+fig, axes = plt.subplots(1, k, figsize=(4 * k, 3.5))
+for c, ax in zip(range(k), np.atleast_1d(axes)):
+    ax.hist(distances[labels == c], bins=30, color="steelblue", edgecolor="black")
+    ax.set_title(f"Cluster {c}")
+    ax.set_xlabel("Distance to centroid")
+    ax.set_ylabel("Count")
+fig.tight_layout()
+plt.show()
+
+# 4. Cut off outliers: beyond the 95th percentile of distances within each cluster
+keep = np.ones(len(X), dtype=bool)
+for c in range(k):
+    in_c = labels == c
+    threshold = np.percentile(distances[in_c], 95)
+    keep[in_c & (distances > threshold)] = False
+
+df_standart_k = df_standart[keep]
+df_ohe_k = df_ohe[keep]
+df_filtered_kmeans = pd.concat([df_standart_k, df_ohe_k], axis=1)
+
+print("Removed:", (~keep).sum(), "| remaining:", keep.sum())
+print(df_filtered_kmeans.shape)
+\end{lstlisting}
+\figslot{fig_kmeans_elbow.png}{0.6}{Метод локтя}
+\figslot{fig_kmeans_clusters.png}{0.95}{Распределения расстояний до центроидов по кластерам}
+
+Выбранное число кластеров: \TODO{k из нового запуска}. Удалено объектов: \TODO{число}, осталось: \TODO{число}.
+
+% ------------------------- 5. ВЫВОДЫ -------------------------
+\section{Выводы}
+\begin{enumerate}
+  \item Освоена загрузка и первичный анализ данных в \texttt{pandas}: изучены типы столбцов, доля пропусков и сводная статистика. Обнаружено, что при умеренной доле пропущенных ячеек (13,79\,\%) удаление всех неполных строк теряет три четверти данных, поэтому стратегию обработки пропусков нужно выбирать осознанно (удаление столбцов с большой долей пропусков, заполнение медианой и модой).
+  \item По гистограммам видно, что цена и другие величины сильно скошены вправо, а статистики среднего и медианы расходятся; для таких признаков надёжнее смотреть на медиану.
+  \item Корреляции Пирсона и Спирмена дополняют друг друга: коэффициент Пирсона чувствителен к выбросам, коэффициент Спирмена опирается на ранги. Очень сильная корреляция двух признаков (например, числа комнат и спален) означает избыточность одного из них.
+  \item Стандартизация меняет масштаб и центр распределения (среднее 0, стандартное отклонение 1), но не его форму и не убирает выбросы.
+  \item One-hot кодирование категорий с большим числом значений сильно увеличивает размерность и разреженность данных, что повышает риск переобучения и расход памяти.
+  \item Правило $3\sigma$ рассчитано на близкое к нормальному распределение; на скошенных признаках оно удаляет и настоящие редкие значения. Метод расстояний до центроидов оценивает объект целиком, а не по отдельным признакам, но порог по перцентилю всегда отсекает фиксированную долю объектов.
+\end{enumerate}
+
+\end{document}
