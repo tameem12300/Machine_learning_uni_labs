@@ -1,0 +1,200 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{indentfirst}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tocloft}
+\usepackage{fvextra}
+
+
+\geometry{left=3cm, right=1.5cm, top=2cm, bottom=2cm}
+\onehalfspacing
+
+
+\captionsetup[figure]{labelsep=endash, name=Рисунок}
+\captionsetup[table]{labelsep=endash, name=Таблица}
+
+
+\lstset{
+    language=Python,
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny,
+    breaklines=true,
+    frame=single,
+    captionpos=t,
+    tabsize=4
+}
+
+
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        \textbf{МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}
+        \\
+        \textbf{ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}
+        \\
+        \textbf{«Национальный исследовательский университет ИТМО»}
+        \\
+        \vspace{0.5cm}
+        \textbf{ФАКУЛЬТЕТ СИСТЕМ УПРАВЛЕНИЯ И РОБОТОТЕХНИКИ}
+        \\
+        \vspace{3cm}
+        \textbf{\large ОТЧЕТ ПО ЛАБОРАТОРНОЙ РАБОТЕ №0}
+        \\
+        \textbf{\large по дисциплине «Машинное Обучение»}
+        \\
+        \vspace{2cm}
+        \textbf{ по теме:}
+        \\
+        \vspace{1cm}
+        \textbf{\LARGE Знакомство с git и github}
+       
+    \end{center}
+    
+    \vspace{3cm}
+    
+    \begin{flushright}
+        \textbf{Выполнил:} \\
+        Боврджи Тамим Махер Мохаммед R3338\\
+        \vspace{0.5cm}
+        \textbf{Преподаватель:} \\
+        Шаврин А.А. \\
+    \end{flushright}
+    
+    \vfill
+    
+    \begin{center}
+        Санкт-Петербург \\
+        2026
+    \end{center}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Текст задания}
+
+Знакомство с системой контроля версий git и сервисом GitHub.
+
+\subsection{Задание 1}
+Цель: поразмышлять о своих целях и задачах на текущий семестр.
+С помощью веб-интерфейса GitHub создать файл goals.md, используя 
+язык разметки markdown создать заголовки «Мой опыт» и «Мои цели», 
+описать опыт разработки программного обеспечения, добавить список 
+целей и задач на курс, а также изображение в папке resources.
+
+\subsection{Задание 2}
+Цель: научиться использовать git из командной строки.
+Склонировать репозиторий на локальный компьютер, создать файл 
+info.md с ФИО, операционной системой и текущей датой, выполнить 
+коммит и отправить изменения на GitHub. Также создать папку data 
+с файлом dataset.csv и файл .gitignore.
+
+\subsection{Задание 3}
+Цель: соблюсти формальности.
+Подготовить отчёт по лабораторной работе, включающий титульный 
+лист, текст задания и результаты выполнения.
+
+\newpage
+
+\section{Результаты выполнения}
+
+\subsection{Файл goals.md}
+
+Содержимое файла \texttt{goals.md}:
+
+\begin{Verbatim}[breaklines=true, breakanywhere=true]
+# Мой Опыт 
+
+- я знаю немножка язык С++ и +- хорошо знаю питон, на первым курсе работал с Роботом lego EV3 на ВПД и там программировал робот с помощью питона через powershell подключил к серверу и на linux с помощью скрипты на питоны я запускал робот, и еще работал на linux c ROS2
+была практика на конце второго семестра, пока у меня такой опыть.
+
+- больше обо мне можно узнать на [моей странице github](https://github.com/tameem12300)
+
+
+# мои цели 
+
+1. Изучить основы машинного обучения применительно к робототехнике
+2. Научиться применять алгоритмы машинного обучения для распознавания местности и препятствий (например, для навигации робота)
+
+
+- изучать основы алгоритмов машинного обучения
+- понять как автономные машины принимают решения на основе данных с датчиков
+- изучать алгоритмы навигация и обхода препятствий для роботв
+- попрактиковаться в обработки данных(например, для дорожной обстановки, как роботы яндекс курьер)
+- разобраться в основах компьютерного зрения
+
+![Фото](resources/me.jpg)
+\end{Verbatim}
+
+\subsection{Файл info.md}
+
+Содержимое файла \texttt{info.md}:
+
+\begin{Verbatim}
+ФИО: Боврджи Тамим Махер Мохаммед
+
+ОС:Ubuntu 24.04.4 LTS
+
+дата и время: 17:47 09.09.2026
+\end{Verbatim}
+
+\newpage
+\subsection{Файл .gitignore}
+
+Содержимое файла \texttt{.gitignore}:
+
+\begin{Verbatim}[breaklines=true, breakanywhere=true]
+
+data/
+
+\end{Verbatim}
+
+\subsection{Результат попытки закоммитить dataset.csv}
+
+При выполнении команды \texttt{git add data/dataset.csv} 
+система Git вывела следующее сообщение:
+
+\begin{Verbatim}[breaklines=true, breakanywhere=true]
+The following paths are ignored by one of your .gitignore files:
+data
+hint: Use -f if you really want to add them.
+\end{Verbatim}
+
+Это произошло из-за того, что файл \texttt{.gitignore} содержит 
+строку \texttt{data/}, которая указывает Git игнорировать всё 
+содержимое папки \texttt{data}. В результате команда 
+\texttt{git status} показала сообщение «nothing to commit, 
+working tree clean» — файл \texttt{dataset.csv} не был отслежен 
+системой контроля версий и не попал в коммит.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{gitignore_result.png}
+    \caption{Результат выполнения команд git add и git status}
+    \label{fig:gitignore}
+\end{figure}
+
+
+
+\end{document}
