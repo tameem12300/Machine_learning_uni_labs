@@ -1,0 +1,22 @@
+# Testing dependencies
+pytest==9.2.0
+pytest-cov==7.1.0
+pytest-github-actions-annotate-failures==0.4.2
+
+# Jupyter
+jupyter==1.1.1
+nbconvert==7.17.2
+
+# Core scientific computing
+numpy==2.5.5
+matplotlib==3.11.2
+pandas==3.1.1
+scikit-learn==1.9.1
+
+# Data loading
+ucimlrepo==0.0.7
+
+# Бонусное задание 5.3
+xgboost-cpu==3.4.1; sys_platform != "darwin"
+xgboost==3.4.1; sys_platform == "darwin"
+catboost==1.2.10
